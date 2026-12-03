@@ -4,6 +4,18 @@
 
 **Türkçe.** Porin, CSV, TSV ve XLSX dosyalarındaki kişisel verileri analiz için paylaşmadan önce Mac'inizde, internete hiçbir istek göndermeden maskeler. Dosyalarınız bilgisayarınızdan asla çıkmaz. Çıktı takma adlandırılmış (pseudonymized) veridir, anonim değildir.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/preview-ready-dark.png">
+  <img src="images/preview-ready-light.png" alt="Porin preview of 24 synthetic orders, with personal-data columns marked">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/summary-dark.png">
+  <img src="images/summary-light.png" alt="Porin summary: masked, scanned, kept and dropped columns">
+</picture>
+
+The screenshots use invented data. / Ekran görüntülerinde uydurma veriler kullanıldı.
+
 ## Download / İndir
 
 **English.** [Latest release](https://github.com/dnomia/porin-releases/releases/latest). Porin is in beta. During the beta it runs on Macs with Apple silicon (M1 or later); Intel Macs and Windows come after the beta.
