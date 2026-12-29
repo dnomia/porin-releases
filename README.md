@@ -22,7 +22,7 @@ The screenshots use invented data. / Ekran görüntülerinde uydurma veriler kul
 
 Porin is not notarized by Apple yet, so macOS blocks each new version the first time you open it. Drag Porin to Applications, open it and close the warning, then go to System Settings, Privacy & Security and click Open Anyway next to Porin. You do this once per version.
 
-Each release lists the SHA-256 of its DMG; check it with `shasum -a 256 Porin_0.1.1_aarch64.dmg`.
+Each release lists the SHA-256 of its DMG; check it with `shasum -a 256 Porin_0.1.2_aarch64.dmg`.
 
 **Türkçe.** [En son sürüm](https://github.com/dnomia/porin-releases/releases/latest). Porin beta aşamasında. Beta süresince Apple silicon (M1 ve sonrası) Mac'lerde çalışır; Intel Mac ve Windows desteği betadan sonra gelecek.
 
@@ -33,7 +33,7 @@ Porin henüz Apple tarafından onaylanmadı (notarize edilmedi). macOS her yeni 
 3. Sistem Ayarları, Gizlilik ve Güvenlik bölümünde aşağı kaydırın, Porin'in yanındaki "Yine de Aç" düğmesine tıklayın.
 4. Onaylayın. Bunu her sürüm için bir kez yaparsınız.
 
-Her sürüm, DMG dosyasının SHA-256 değerini listeler; `shasum -a 256 Porin_0.1.1_aarch64.dmg` ile kontrol edin.
+Her sürüm, DMG dosyasının SHA-256 değerini listeler; `shasum -a 256 Porin_0.1.2_aarch64.dmg` ile kontrol edin.
 
 ## Using the app / Uygulama ile kullanım
 
