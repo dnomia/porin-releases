@@ -69,44 +69,72 @@ Girdiler: CSV, TSV, TXT veya XLSX; en fazla 60 MB (XLSX için 30 MB). Çıktı k
 
 ## Using with AI agents / Yapay zekâ ajanlarıyla kullanım
 
-**English.** Give your agent (Claude Code, Codex and others) this prompt before it touches exported data. Use the full path: agents do not load your shell settings.
+**English.** Mask the export yourself and let your agent (Claude Code, Codex and others) read only the result. Porin itself cannot stop an agent from opening the raw file, so block it first.
 
-```text
-Exported data files may contain personal data. Never open, read or preview anything in ./raw-exports.
-Before working with an export, mask it with Porin and use only Porin's output:
-
-  mkdir -p ./porin-tmp ./output
-  TMPDIR="$PWD/porin-tmp" /Applications/Porin.app/Contents/Resources/bin/porin protect ./raw-exports/<file> --out ./output --json
-
-Read only the files Porin writes to ./output (masked data, report, decisions).
-If Porin exits with a code other than 0, stop and tell me the code; never fall back to the raw file.
-Masked placeholders such as <PERSON> or <KISI> are removed values; never try to reconstruct them.
-```
-
-Porin itself cannot stop an agent from opening the raw file, so also block it. In Claude Code, add to `.claude/settings.json`:
+1. Put the export in `./raw-exports` inside your project folder. For Claude Code, add this to `.claude/settings.json`:
 
 ```json
-{"permissions": {"deny": ["Read(./raw-exports/**)", "Read(./porin-tmp/**)"]}}
+{
+  "permissions": {"deny": ["Read(./raw-exports/**)", "Read(./porin-tmp/**)"]},
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {"denyRead": ["./raw-exports", "./porin-tmp"]}
+  }
+}
 ```
 
-**Türkçe.** Ajanınız (Claude Code, Codex ve diğerleri) dışa aktarılmış verilere dokunmadan önce ona bu promptu verin. Tam yolu kullanın: ajanlar kabuk ayarlarınızı yüklemez.
+Both parts are needed: the `Read` rules alone do not stop other tools the agent runs, such as Python. For another agent, use its own sandbox settings.
+
+2. Mask the file in your own terminal, from the project folder. With the block on, the agent cannot run this step.
+
+```sh
+mkdir -p ./porin-tmp ./output
+TMPDIR="$PWD/porin-tmp" /Applications/Porin.app/Contents/Resources/bin/porin protect ./raw-exports/orders.csv --out ./output
+```
+
+3. Start the agent in the project folder with this prompt:
 
 ```text
-Dışa aktarılan veri dosyaları kişisel veri içerebilir. ./ham-veri içindeki hiçbir dosyayı açma, okuma veya önizleme.
-Bir dışa aktarımla çalışmadan önce onu Porin ile maskele ve yalnızca Porin'in çıktısını kullan:
-
-  mkdir -p ./porin-tmp ./cikti
-  TMPDIR="$PWD/porin-tmp" /Applications/Porin.app/Contents/Resources/bin/porin protect ./ham-veri/<dosya> --out ./cikti --json --lang tr
-
-Yalnızca Porin'in ./cikti klasörüne yazdığı dosyaları oku (maskeli veri, rapor, kararlar).
-Porin 0 dışında bir kodla çıkarsa dur ve bana kodu söyle; asla ham dosyaya geri dönme.
-<KISI> veya <PERSON> gibi maske etiketleri silinmiş değerlerdir; onları asla yeniden oluşturmaya çalışma.
+Read only the files in ./output. They were masked with Porin (masked data, report, decisions).
+Never open, read or preview anything in ./raw-exports or ./porin-tmp.
+If you need another export, stop and ask me to mask it.
+Masked placeholders such as <PERSON> or CUSTOMER_12 stand for hidden values; never try to reconstruct them.
 ```
 
-Porin, bir ajanın ham dosyayı açmasını kendisi engelleyemez; bu yüzden ayrıca engelleyin. Claude Code için `.claude/settings.json` dosyasına ekleyin:
+**Türkçe.** Dosyayı siz maskeleyin, ajanınız (Claude Code, Codex ve diğerleri) yalnızca sonucu okusun. Porin, bir ajanın ham dosyayı açmasını kendisi engelleyemez; bu yüzden önce ham dosyayı ajana kapatın.
+
+1. Dışa aktardığınız dosyayı proje klasörünüzdeki `./ham-veri` içine koyun. Claude Code için `.claude/settings.json` dosyasına ekleyin:
 
 ```json
-{"permissions": {"deny": ["Read(./ham-veri/**)", "Read(./porin-tmp/**)"]}}
+{
+  "permissions": {"deny": ["Read(./ham-veri/**)", "Read(./porin-tmp/**)"]},
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {"denyRead": ["./ham-veri", "./porin-tmp"]}
+  }
+}
+```
+
+İki bölüm de gerekli: `Read` kuralları tek başına, ajanın çalıştırdığı Python gibi araçları durdurmaz. Başka bir ajan kullanıyorsanız onun kendi sandbox ayarlarını kullanın.
+
+2. Dosyayı proje klasöründe, kendi terminalinizde maskeleyin. Engel açıkken ajan bu adımı çalıştıramaz.
+
+```sh
+mkdir -p ./porin-tmp ./cikti
+TMPDIR="$PWD/porin-tmp" /Applications/Porin.app/Contents/Resources/bin/porin protect ./ham-veri/siparisler.csv --out ./cikti --lang tr
+```
+
+3. Ajanı proje klasöründe başlatın ve ona bu promptu verin:
+
+```text
+Yalnızca ./cikti klasöründeki dosyaları oku. Bunlar Porin ile maskelendi (maskeli veri, rapor, kararlar).
+./ham-veri ve ./porin-tmp içindeki hiçbir dosyayı açma, okuma veya önizleme.
+Başka bir dışa aktarıma ihtiyacın olursa dur ve maskelememi iste.
+<KISI> veya MUSTERI_12 gibi maske etiketleri gizlenmiş değerlerin yerini tutar; onları asla yeniden oluşturmaya çalışma.
 ```
 
 ## Feedback / Geri bildirim
